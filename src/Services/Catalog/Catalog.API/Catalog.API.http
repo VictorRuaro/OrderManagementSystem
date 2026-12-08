@@ -1,0 +1,47 @@
+@Catalog.API_HostAddress = http://localhost:5164
+
+### Health Check
+
+GET {{Catalog.API_HostAddress}}/health
+
+### Consultar productos
+
+GET {{Catalog.API_HostAddress}}/api/products
+Accept: application/json
+
+### Crear producto
+
+POST {{Catalog.API_HostAddress}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Laptop Lenovo ThinkPad",
+  "description": "Laptop empresarial de 16 GB RAM",
+  "price": 18500
+}
+
+### Crear segundo producto
+
+POST {{Catalog.API_HostAddress}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Monitor Dell 27 pulgadas",
+  "description": "Monitor para oficina",
+  "price": 4500
+}
+
+### Producto inválido
+
+POST {{Catalog.API_HostAddress}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Producto inválido",
+  "description": "Prueba de validación",
+  "price": -100
+}
+
+### Consultar OpenAPI
+
+GET {{Catalog.API_HostAddress}}/openapi/v1.json

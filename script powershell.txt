@@ -1,0 +1,118 @@
+dotnet new sln -n OrderManagementSystem
+
+New-Item -ItemType Directory -Force -Path @(
+    "src\Services\Catalog",
+    "src\Services\Ordering",
+    "src\Services\Inventory",
+    "src\Identity",
+    "src\ApiGateway",
+    "tests",
+    "deploy",
+    "docs"
+)
+
+$slnxContent = @"
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Services/" />
+  <Folder Name="/src/Services/Catalog/" />
+  <Folder Name="/src/Services/Ordering/" />
+  <Folder Name="/src/Services/Inventory/" />
+  <Folder Name="/src/Identity/" />
+  <Folder Name="/src/ApiGateway/" />
+  <Folder Name="/tests/" />
+  <Folder Name="/deploy/" />
+  <Folder Name="/docs/" />
+</Solution>
+"@
+
+Set-Content -Path ".\OrderManagementSystem.slnx" -Value $slnxContent -Encoding UTF8
+
+
+dotnet new classlib -n Catalog.Domain -f net10.0 -o src\Services\Catalog\Catalog.Domain
+dotnet new classlib -n Catalog.Application -f net10.0 -o src\Services\Catalog\Catalog.Application
+dotnet new classlib -n Catalog.Infrastructure -f net10.0 -o src\Services\Catalog\Catalog.Infrastructure
+
+dotnet sln add src\Services\Catalog\Catalog.Domain\Catalog.Domain.csproj --solution-folder src/Services/Catalog
+dotnet sln add src\Services\Catalog\Catalog.Application\Catalog.Application.csproj --solution-folder src/Services/Catalog
+dotnet sln add src\Services\Catalog\Catalog.Infrastructure\Catalog.Infrastructure.csproj --solution-folder src/Services/Catalog
+
+dotnet add src\Services\Catalog\Catalog.Application\Catalog.Application.csproj reference src\Services\Catalog\Catalog.Domain\Catalog.Domain.csproj
+dotnet add src\Services\Catalog\Catalog.Infrastructure\Catalog.Infrastructure.csproj reference src\Services\Catalog\Catalog.Application\Catalog.Application.csproj
+
+# Eliminar los archivos Class1.cs generados por defecto
+Remove-Item src\Services\Catalog\*\Class1.cs
+
+dotnet new webapi -n Catalog.API -f net10.0 --auth None --use-controllers -o src\Services\Catalog\Catalog.API
+dotnet sln add src\Services\Catalog\Catalog.API\Catalog.API.csproj --solution-folder src/Services/Catalog
+dotnet add src\Services\Catalog\Catalog.API\Catalog.API.csproj reference src\Services\Catalog\Catalog.Application\Catalog.Application.csproj
+dotnet add src\Services\Catalog\Catalog.API\Catalog.API.csproj reference src\Services\Catalog\Catalog.Infrastructure\Catalog.Infrastructure.csproj
+
+dotnet sln list
+dotnet build
+
+# Crear los 4 proyectos
+dotnet new classlib -n Ordering.Domain -f net10.0 -o src\Services\Ordering\Ordering.Domain
+dotnet new classlib -n Ordering.Application -f net10.0 -o src\Services\Ordering\Ordering.Application
+dotnet new classlib -n Ordering.Infrastructure -f net10.0 -o src\Services\Ordering\Ordering.Infrastructure
+dotnet new webapi -n Ordering.API -f net10.0 --auth None --use-controllers -o src\Services\Ordering\Ordering.API
+
+# Agregar a la solución bajo src/Services/Ordering
+dotnet sln add src\Services\Ordering\Ordering.Domain\Ordering.Domain.csproj --solution-folder src/Services/Ordering
+dotnet sln add src\Services\Ordering\Ordering.Application\Ordering.Application.csproj --solution-folder src/Services/Ordering
+dotnet sln add src\Services\Ordering\Ordering.Infrastructure\Ordering.Infrastructure.csproj --solution-folder src/Services/Ordering
+dotnet sln add src\Services\Ordering\Ordering.API\Ordering.API.csproj --solution-folder src/Services/Ordering
+
+# Configurar referencias de Clean Architecture
+dotnet add src\Services\Ordering\Ordering.Application\Ordering.Application.csproj reference src\Services\Ordering\Ordering.Domain\Ordering.Domain.csproj
+dotnet add src\Services\Ordering\Ordering.Infrastructure\Ordering.Infrastructure.csproj reference src\Services\Ordering\Ordering.Application\Ordering.Application.csproj
+dotnet add src\Services\Ordering\Ordering.API\Ordering.API.csproj reference src\Services\Ordering\Ordering.Application\Ordering.Application.csproj
+dotnet add src\Services\Ordering\Ordering.API\Ordering.API.csproj reference src\Services\Ordering\Ordering.Infrastructure\Ordering.Infrastructure.csproj
+
+# Eliminar Class1.cs generados por defecto
+Remove-Item src\Services\Ordering\*\Class1.cs
+
+# Crear los 4 proyectos
+dotnet new classlib -n Inventory.Domain -f net10.0 -o src\Services\Inventory\Inventory.Domain
+dotnet new classlib -n Inventory.Application -f net10.0 -o src\Services\Inventory\Inventory.Application
+dotnet new classlib -n Inventory.Infrastructure -f net10.0 -o src\Services\Inventory\Inventory.Infrastructure
+dotnet new webapi -n Inventory.API -f net10.0 --auth None --use-controllers -o src\Services\Inventory\Inventory.API
+
+# Agregar a la solución bajo src/Services/Inventory
+dotnet sln add src\Services\Inventory\Inventory.Domain\Inventory.Domain.csproj --solution-folder src/Services/Inventory
+dotnet sln add src\Services\Inventory\Inventory.Application\Inventory.Application.csproj --solution-folder src/Services/Inventory
+dotnet sln add src\Services\Inventory\Inventory.Infrastructure\Inventory.Infrastructure.csproj --solution-folder src/Services/Inventory
+dotnet sln add src\Services\Inventory\Inventory.API\Inventory.API.csproj --solution-folder src/Services/Inventory
+
+# Configurar referencias de Clean Architecture
+dotnet add src\Services\Inventory\Inventory.Application\Inventory.Application.csproj reference src\Services\Inventory\Inventory.Domain\Inventory.Domain.csproj
+dotnet add src\Services\Inventory\Inventory.Infrastructure\Inventory.Infrastructure.csproj reference src\Services\Inventory\Inventory.Application\Inventory.Application.csproj
+dotnet add src\Services\Inventory\Inventory.API\Inventory.API.csproj reference src\Services\Inventory\Inventory.Application\Inventory.Application.csproj
+dotnet add src\Services\Inventory\Inventory.API\Inventory.API.csproj reference src\Services\Inventory\Inventory.Infrastructure\Inventory.Infrastructure.csproj
+
+# Eliminar Class1.cs generados por defecto
+Remove-Item src\Services\Inventory\*\Class1.cs
+
+# Verificar proyectos registrados y compilar
+dotnet sln list
+dotnet build
+
+
+New-Item -ItemType Directory -Force -Path @(
+    "src\Services\Catalog\Catalog.Application\DTOs",
+    "src\Services\Catalog\Catalog.Application\Interfaces",
+    "src\Services\Catalog\Catalog.Application\Services"
+)
+
+# Opción A: Registrar las carpetas vacías en el .csproj para verlas en Visual Studio
+$csprojPath = "src\Services\Catalog\Catalog.Application\Catalog.Application.csproj"
+[xml]$xml = Get-Content $csprojPath
+
+$itemGroup = $xml.CreateElement("ItemGroup")
+foreach ($folder in @("DTOs\", "Interfaces\", "Services\")) {
+    $node = $xml.CreateElement("Folder")
+    $node.SetAttribute("Include", $folder)
+    $itemGroup.AppendChild($node) | Out-Null
+}
+$xml.Project.AppendChild($itemGroup) | Out-Null
+$xml.Save((Resolve-Path $csprojPath))
