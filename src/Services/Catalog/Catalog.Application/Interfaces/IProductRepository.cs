@@ -11,7 +11,7 @@ public interface IProductRepository
 
     Task<IReadOnlyList<Product>> GetAllAsync(
         CancellationToken cancellationToken = default);
-    Task<Product> GetByIdAsync(
+    Task<Product?> GetByIdAsync(
         Guid id,
         CancellationToken cancellationToken = default);
 }

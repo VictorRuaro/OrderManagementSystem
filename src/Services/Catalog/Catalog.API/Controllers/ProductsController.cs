@@ -52,7 +52,8 @@ public sealed class ProductsController : ControllerBase
         }
     }
 
-    [HttpGet]
+    [HttpGet("{id}")]
+    [ActionName(nameof(GetByIdAsync))]
     public async Task<ActionResult<ProductResponse>>
         GetByIdAsync(Guid Id, CancellationToken cancellationToken)
     {

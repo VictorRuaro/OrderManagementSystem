@@ -53,8 +53,11 @@ public sealed class ProductService
     }
 
     private static ProductResponse MapToResponse(
-        Product product)
+        Product? product)
     {
+        if (product == null)
+            throw new InvalidOperationException("Product not found");
+    
         return new ProductResponse(
             product.Id,
             product.Name,
