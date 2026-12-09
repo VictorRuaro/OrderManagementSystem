@@ -41,6 +41,17 @@ public sealed class ProductService
             .ToList();
     }
 
+    public async Task<ProductResponse> GetByIdAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        var product = await _repository.GetByIdAsync(
+            id,
+            cancellationToken);
+
+        return MapToResponse(product);
+    }
+
     private static ProductResponse MapToResponse(
         Product product)
     {

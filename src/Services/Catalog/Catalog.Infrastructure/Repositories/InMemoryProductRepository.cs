@@ -36,4 +36,16 @@ public sealed class InMemoryProductRepository
 
         return Task.FromResult(products);
     }
+
+    public Task<Product> GetByIdAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        Product product =
+            _products.Values.Where(w => w.Id == id).FirstOrDefault();
+
+        return Task.FromResult(product);
+    }
 }

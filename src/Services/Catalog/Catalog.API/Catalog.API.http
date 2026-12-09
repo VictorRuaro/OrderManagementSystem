@@ -15,9 +15,9 @@ POST {{Catalog.API_HostAddress}}/api/products
 Content-Type: application/json
 
 {
-  "name": "Laptop Lenovo ThinkPad",
-  "description": "Laptop empresarial de 16 GB RAM",
-  "price": 18500
+  "name": "Computadora",
+  "description": "Computadora",
+  "price": 15000
 }
 
 ### Crear segundo producto

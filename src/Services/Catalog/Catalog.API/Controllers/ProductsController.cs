@@ -37,8 +37,8 @@ public sealed class ProductsController : ControllerBase
                 request,
                 cancellationToken);
 
-            return StatusCode(
-                StatusCodes.Status201Created,
+            return CreatedAtAction (nameof(GetByIdAsync),
+                new { Id = product.Id },
                 product);
         }
         catch (ArgumentException exception)
@@ -49,6 +49,28 @@ public sealed class ProductsController : ControllerBase
                 Title = "Producto inválido",
                 Detail = exception.Message
             });
+        }
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<ProductResponse>>
+        GetByIdAsync(Guid Id, CancellationToken cancellationToken)
+    {
+        var product = await _productService.GetByIdAsync(
+            Id,
+            cancellationToken);
+
+        if (product == null)
+        {
+            return NotFound(new ProblemDetails
+            {
+                Status = StatusCodes.Status404NotFound,
+                Title = "Producto no encontrado",
+                Detail = $"No se encontró un producto con el ID {Id}."
+            });
+        } else
+        {
+            return Ok(product);
         }
     }
 }
