@@ -15,7 +15,7 @@
   <Folder Name="/deploy/" />
   <Folder Name="/docs/" />
   <Folder Name="/docs/adr/">
-    <File Path="002-database-per-service.md" />
     <File Path="docs/adr/001-use-microservices.md" />
+    <File Path="docs/adr/002-database-per-service.md" />
   </Folder>
 </Solution>
