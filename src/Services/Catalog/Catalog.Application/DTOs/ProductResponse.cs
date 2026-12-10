@@ -2,7 +2,10 @@
 
 public sealed record ProductResponse(
     Guid Id,
+    Guid CategoryId,
     string Name,
     string Description,
     decimal Price,
-    DateTime CreatedAtUtc);
+    bool IsActive,
+    DateTime CreatedAtUtc,
+    DateTime? UpdatedAtUtc);

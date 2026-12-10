@@ -1,47 +1,86 @@
 @Catalog.API_HostAddress = http://localhost:5164
 
-### Health Check
+@Host = http://localhost:5164
 
-GET {{Catalog.API_HostAddress}}/health
+@CategoryId = 4ade139a-7e1d-4d4c-a2a2-d2d7b4fe82a0
+@ProductId = 141db44e-9c6c-4afa-b045-0c0bfaf9a502
 
-### Consultar productos
+### 1. Health Check
 
-GET {{Catalog.API_HostAddress}}/api/products
-Accept: application/json
+GET {{Host}}/health
 
-### Crear producto
+### 2. Crear categoría
 
-POST {{Catalog.API_HostAddress}}/api/products
+POST {{Host}}/api/categories
 Content-Type: application/json
 
 {
-  "name": "Computadora",
-  "description": "Computadora",
-  "price": 15000
+  "name": "Computadoras",
+  "description": "Equipos de cómputo"
 }
 
-### Crear segundo producto
+### 3. Consultar categorías
 
-POST {{Catalog.API_HostAddress}}/api/products
+GET {{Host}}/api/categories
+
+### 4. Crear producto
+
+POST {{Host}}/api/products
 Content-Type: application/json
 
 {
-  "name": "Monitor Dell 27 pulgadas",
-  "description": "Monitor para oficina",
-  "price": 4500
+  "categoryId": "{{CategoryId}}",
+  "name": "Laptop Lenovo ThinkPad",
+  "description": "Laptop empresarial de 16 GB RAM",
+  "price": -400
 }
 
-### Producto inválido
+### 5. Consultar productos
 
-POST {{Catalog.API_HostAddress}}/api/products
+GET {{Host}}/api/products?page=1&pageSize=100
+
+### 6. Consultar producto por ID
+
+GET {{Host}}/api/products/{{ProductId}}
+
+### 7. Buscar productos
+
+GET {{Host}}/api/products?search=Laptop
+
+### 8. Filtrar por categoría
+
+GET {{Host}}/api/products?categoryId={{CategoryId}}
+
+### 9. Actualizar producto
+
+PUT {{Host}}/api/products/{{ProductId}}
 Content-Type: application/json
 
 {
-  "name": "Producto inválido",
-  "description": "Prueba de validación",
-  "price": -100
+  "categoryId": "{{CategoryId}}",
+  "name": "Laptop Lenovo ThinkPad",
+  "description": "Laptop empresarial de 32 GB RAM",
+  "price": 21500
 }
 
-### Consultar OpenAPI
+### 10. Desactivar producto
 
-GET {{Catalog.API_HostAddress}}/openapi/v1.json
+DELETE {{Host}}/api/products/{{ProductId}}
+
+### 11. Reactivar producto
+
+PATCH {{Host}}/api/products/{{ProductId}}/activate
+
+### 12. Liveness
+
+GET {{Host}}/health/live
+
+### 13. Readiness
+
+GET {{Host}}/health/ready
+
+###
+
+DELETE {{Host}}/api/categories/{{CategoryId}}
+
+

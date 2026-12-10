@@ -1,6 +1,7 @@
-using Catalog.Application.Interfaces;
+using Catalog.API.Exceptions;
 using Catalog.Application.Services;
-using Catalog.Infrastructure.Repositories;
+using Catalog.Infrastructure.Persistence;
+using Catalog.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,15 +11,26 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-builder.Services.AddHealthChecks();
+builder.Services.AddProblemDetails();
 
-// Infrastructure
-builder.Services.AddSingleton<
-    IProductRepository,
-    InMemoryProductRepository>();
+builder.Services.AddExceptionHandler<
+    GlobalExceptionHandler>();
 
-// Application
+var connectionString =
+    builder.Configuration.GetConnectionString("CatalogDb")
+    ?? throw new InvalidOperationException(
+        "No se configuró la conexión CatalogDb.");
+
+builder.Services.AddInfrastructure(connectionString);
+
 builder.Services.AddScoped<ProductService>();
+
+builder.Services.AddScoped<CategoryService>();
+
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<CatalogDbContext>(
+        name: "catalog-db",
+        tags: new[] { "ready" });
 
 var app = builder.Build();
 
@@ -35,5 +47,22 @@ app.UseHttpsRedirection();
 app.MapControllers();
 
 app.MapHealthChecks("/health");
+
+app.MapHealthChecks(
+    "/health/live",
+    new Microsoft.AspNetCore.Diagnostics.HealthChecks
+        .HealthCheckOptions
+    {
+        Predicate = _ => false
+    });
+
+app.MapHealthChecks(
+    "/health/ready",
+    new Microsoft.AspNetCore.Diagnostics.HealthChecks
+        .HealthCheckOptions
+    {
+        Predicate = check =>
+            check.Tags.Contains("ready")
+    });
 
 app.Run();

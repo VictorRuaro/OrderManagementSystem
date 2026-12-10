@@ -3,77 +3,126 @@ namespace Catalog.Domain.Entities;
 
 public sealed class Product
 {
-    private const int MaxPrice = 1000000;
-    private const int MaxDescriptionLength = 500;
-    private const int MaxNameLength = 100;
-    private const int MinNameLength = 3;
-
     public Guid Id { get; private set; }
 
-    public string Name { get; private set; }
+    public Guid CategoryId { get; private set; }
+
+    public string Name { get; private set; } = string.Empty;
 
     public string Description { get; private set; }
+        = string.Empty;
 
     public decimal Price { get; private set; }
 
+    public bool IsActive { get; private set; }
+
     public DateTime CreatedAtUtc { get; private set; }
 
+    public DateTime? UpdatedAtUtc { get; private set; }
+
+    private Product()
+    {
+    }
+
     public Product(
+        Guid categoryId,
         string name,
-        string description,
+        string? description,
         decimal price)
     {
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            throw new ArgumentException(
-                "El nombre es obligatorio.",
-                nameof(name));
-        }
-
-        if (name.Length < MinNameLength || name.Length > MaxNameLength)
-        {
-            throw new ArgumentException(
-                $"El Nombre debe tener mínimo {MinNameLength} caracteres y máximo {MaxNameLength} de longitud.",
-                nameof(name));
-        }
-
-        if (description.Length > MaxDescriptionLength)
-        {
-            throw new ArgumentException(
-                $"La Descripción debe tener un máximo {MaxDescriptionLength} caracteres de longitud.",
-                nameof(description));
-        }
-
-        if (price <= 0)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(price),
-                "El precio debe ser mayor que cero.");
-        }
-
-        if (price > MaxPrice)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(price),
-                $"El precio debe ser menor a {MaxPrice.ToString("N0")}.");
-        }
-
         Id = Guid.NewGuid();
+        IsActive = true;
+        CreatedAtUtc = DateTime.UtcNow;
+
+        Validate(categoryId, name, description, price);
+
+        CategoryId = categoryId;
         Name = name.Trim();
         Description = description?.Trim() ?? string.Empty;
         Price = price;
-        CreatedAtUtc = DateTime.UtcNow;
+    }
+
+    public void Update(
+        Guid categoryId,
+        string name,
+        string? description,
+        decimal price)
+    {
+        Validate(categoryId, name, description, price);
+
+        CategoryId = categoryId;
+        Name = name.Trim();
+        Description = description?.Trim() ?? string.Empty;
+        Price = price;
+        UpdatedAtUtc = DateTime.UtcNow;
     }
 
     public void ChangePrice(decimal newPrice)
     {
-        if (newPrice <= 0)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(newPrice),
-                "El precio debe ser mayor que cero.");
-        }
+        ValidatePrice(newPrice);
 
         Price = newPrice;
+        UpdatedAtUtc = DateTime.UtcNow;
+    }
+
+    public void Deactivate()
+    {
+        IsActive = false;
+        UpdatedAtUtc = DateTime.UtcNow;
+    }
+
+    public void Activate()
+    {
+        IsActive = true;
+        UpdatedAtUtc = DateTime.UtcNow;
+    }
+
+    private static void Validate(
+        Guid categoryId,
+        string name,
+        string? description,
+        decimal price)
+    {
+        if (categoryId == Guid.Empty)
+        {
+            throw new ArgumentException(
+                "La categoría es obligatoria.",
+                nameof(categoryId));
+        }
+
+        if (string.IsNullOrWhiteSpace(name) ||
+            name.Trim().Length < 3 ||
+            name.Trim().Length > 100)
+        {
+            throw new ArgumentException(
+                "El nombre debe tener entre 3 y 100 caracteres.",
+                nameof(name));
+        }
+
+        if (description?.Trim().Length > 500)
+        {
+            throw new ArgumentException(
+                "La descripción no puede superar 500 caracteres.",
+                nameof(description));
+        }
+
+        ValidatePrice(price);
+    }
+
+    private static void ValidatePrice(decimal price)
+    {
+        if (price <= 0 || price > 1_000_000m)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(price),
+                "El precio debe ser mayor que cero y no superar 1,000,000.");
+        }
+
+        if (decimal.Round(price, 2) != price)
+        {
+            throw new ArgumentException(
+                "El precio admite un máximo de dos decimales.",
+                nameof(price));
+        }
     }
 }

@@ -1,68 +1,172 @@
 ﻿
 using Catalog.Application.DTOs;
+using Catalog.Application.Exceptions;
 using Catalog.Application.Interfaces;
 using Catalog.Domain.Entities;
 
 namespace Catalog.Application.Services;
 
-public sealed class ProductService
+public sealed class ProductService(
+    IProductRepository repository,
+    ICategoryRepository categoryRepository,
+    IUnitOfWork unitOfWork)
 {
-    private readonly IProductRepository _repository;
-
-    public ProductService(IProductRepository repository)
-    {
-        _repository = repository;
-    }
-
     public async Task<ProductResponse> CreateAsync(
         CreateProductRequest request,
         CancellationToken cancellationToken = default)
     {
+        await EnsureCategoryExistsAsync(
+            request.CategoryId,
+            cancellationToken);
+
         var product = new Product(
+            request.CategoryId,
             request.Name,
             request.Description,
             request.Price);
 
-        await _repository.AddAsync(
+        await repository.AddAsync(
             product,
             cancellationToken);
 
-        return MapToResponse(product);
-    }
-
-    public async Task<IReadOnlyList<ProductResponse>> GetAllAsync(
-        CancellationToken cancellationToken = default)
-    {
-        var products = await _repository.GetAllAsync(
+        await unitOfWork.SaveChangesAsync(
             cancellationToken);
 
-        return products
-            .Select(MapToResponse)
-            .ToList();
+        return MapToResponse(product);
     }
 
     public async Task<ProductResponse> GetByIdAsync(
         Guid id,
         CancellationToken cancellationToken = default)
     {
-        var product = await _repository.GetByIdAsync(
+        var product = await GetRequiredProductAsync(
             id,
             cancellationToken);
 
         return MapToResponse(product);
     }
 
-    private static ProductResponse MapToResponse(
-        Product? product)
+    public Task<PagedResult<ProductResponse>> GetPagedAsync(
+        int page,
+        int pageSize,
+        Guid? categoryId,
+        string? search,
+        CancellationToken cancellationToken = default)
     {
-        if (product == null)
-            throw new InvalidOperationException("Product not found");
-    
+        if (page < 1 || page > 100_000)
+        {
+            throw new ArgumentException(
+                "La página debe estar entre 1 y 100,000.");
+        }
+
+        if (pageSize < 1 || pageSize > 100)
+        {
+            throw new ArgumentException(
+                "El tamaño de página debe estar entre 1 y 100.");
+        }
+
+        return repository.GetPagedAsync(
+            page,
+            pageSize,
+            categoryId,
+            search,
+            cancellationToken);
+    }
+
+    public async Task<ProductResponse> UpdateAsync(
+        Guid id,
+        UpdateProductRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var product = await GetRequiredProductAsync(
+            id,
+            cancellationToken);
+
+        await EnsureCategoryExistsAsync(
+            request.CategoryId,
+            cancellationToken);
+
+        product.Update(
+            request.CategoryId,
+            request.Name,
+            request.Description,
+            request.Price);
+
+        await unitOfWork.SaveChangesAsync(
+            cancellationToken);
+
+        return MapToResponse(product);
+    }
+
+    public async Task DeleteAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        var product = await GetRequiredProductAsync(
+            id,
+            cancellationToken);
+
+        if (!product.IsActive)
+            return;
+
+        product.Deactivate();
+
+        await unitOfWork.SaveChangesAsync(
+            cancellationToken);
+    }
+
+    public async Task ActivateAsync(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        var product = await GetRequiredProductAsync(
+            id,
+            cancellationToken);
+
+        if (product.IsActive)
+            return;
+
+        product.Activate();
+
+        await unitOfWork.SaveChangesAsync(
+            cancellationToken);
+    }
+
+    private async Task<Product> GetRequiredProductAsync(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        return await repository.GetByIdAsync(
+            id,
+            cancellationToken)
+            ?? throw new NotFoundException(
+                $"No se encontró el producto {id}.");
+    }
+
+    private async Task EnsureCategoryExistsAsync(
+        Guid categoryId,
+        CancellationToken cancellationToken)
+    {
+        if (!await categoryRepository.ExistsAsync(
+                categoryId,
+                cancellationToken))
+        {
+            throw new NotFoundException(
+                $"No se encontró la categoría {categoryId}.");
+        }
+    }
+
+    private static ProductResponse MapToResponse(
+        Product product)
+    {
         return new ProductResponse(
             product.Id,
+            product.CategoryId,
             product.Name,
             product.Description,
             product.Price,
-            product.CreatedAtUtc);
+            product.IsActive,
+            product.CreatedAtUtc,
+            product.UpdatedAtUtc);
     }
 }

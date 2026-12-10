@@ -50,6 +50,8 @@ dotnet add src\Services\Catalog\Catalog.API\Catalog.API.csproj reference src\Ser
 
 dotnet sln list
 dotnet build
+-----------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------
 
 # Crear los 4 proyectos
 dotnet new classlib -n Ordering.Domain -f net10.0 -o src\Services\Ordering\Ordering.Domain
@@ -96,6 +98,8 @@ Remove-Item src\Services\Inventory\*\Class1.cs
 # Verificar proyectos registrados y compilar
 dotnet sln list
 dotnet build
+-----------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------
 
 
 New-Item -ItemType Directory -Force -Path @(
@@ -116,3 +120,97 @@ foreach ($folder in @("DTOs\", "Interfaces\", "Services\")) {
 }
 $xml.Project.AppendChild($itemGroup) | Out-Null
 $xml.Save((Resolve-Path $csprojPath))
+
+---------------------------------------------------------------------------------------------------------
+
+Install-Package Microsoft.EntityFrameworkCore.SqlServer `
+    -ProjectName Catalog.Infrastructure
+
+Install-Package Microsoft.EntityFrameworkCore.Design `
+    -ProjectName Catalog.API
+
+Install-Package Microsoft.EntityFrameworkCore.Tools `
+    -ProjectName Catalog.API
+
+Install-Package Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore `
+    -ProjectName Catalog.API
+
+---------------------------------------------------------------------------------------------------------
+
+New-Item -ItemType Directory -Force -Path @(
+    "src\Services\Catalog\Catalog.Domain\Entities",
+    "src\Services\Catalog\Catalog.Domain\ValueObjects",
+    "src\Services\Catalog\Catalog.Domain\Enums",
+    "src\Services\Catalog\Catalog.Domain\Exceptions",
+    "src\Services\Catalog\Catalog.Infrastructure\Persistence",
+    "src\Services\Catalog\Catalog.Infrastructure\Persistence\Configurations",
+    "src\Services\Catalog\Catalog.Infrastructure\Repositories"
+)
+
+
+# Función auxiliar para registrar carpetas en un .csproj
+function Add-FoldersToCsproj($csprojPath, $folders) {
+    [xml]$xml = Get-Content $csprojPath
+    $itemGroup = $xml.CreateElement("ItemGroup")
+    foreach ($folder in $folders) {
+        $node = $xml.CreateElement("Folder")
+        $node.SetAttribute("Include", $folder)
+        $itemGroup.AppendChild($node) | Out-Null
+    }
+    $xml.Project.AppendChild($itemGroup) | Out-Null
+    $xml.Save((Resolve-Path $csprojPath))
+}
+
+# Registrar en Catalog.Domain.csproj
+Add-FoldersToCsproj "src\Services\Catalog\Catalog.Domain\Catalog.Domain.csproj" @(
+    "Entities\",
+    "ValueObjects\",
+    "Enums\",
+    "Exceptions\"
+)
+
+# Registrar en Catalog.Infrastructure.csproj
+Add-FoldersToCsproj "src\Services\Catalog\Catalog.Infrastructure\Catalog.Infrastructure.csproj" @(
+    "Persistence\",
+    "Persistence\Configurations\",
+    "Repositories\"
+)
+
+
+
+---------------------------------------------------------------------------------------------
+
+New-Item -ItemType Directory -Force -Path @(
+    "src\Services\Catalog\Catalog.Infrastructure\Persistence",
+    "src\Services\Catalog\Catalog.Infrastructure\Persistence\Configurations",
+    "src\Services\Catalog\Catalog.Infrastructure\Persistence\Migrations",
+    "src\Services\Catalog\Catalog.Infrastructure\Repositories"
+)
+
+# Función auxiliar para registrar carpetas en un .csproj
+function Add-FoldersToCsproj($csprojPath, $folders) {
+    [xml]$xml = Get-Content $csprojPath
+    $itemGroup = $xml.CreateElement("ItemGroup")
+    foreach ($folder in $folders) {
+        $node = $xml.CreateElement("Folder")
+        $node.SetAttribute("Include", $folder)
+        $itemGroup.AppendChild($node) | Out-Null
+    }
+    $xml.Project.AppendChild($itemGroup) | Out-Null
+    $xml.Save((Resolve-Path $csprojPath))
+}
+
+# Registrar en Catalog.Infrastructure.csproj
+Add-FoldersToCsproj "src\Services\Catalog\Catalog.Infrastructure\Catalog.Infrastructure.csproj" @(
+    "Persistence\",
+    "Persistence\Configurations\",
+    "Persistence\Migrations\",
+    "Repositories\"
+)
+
+-------------------------------------------------------------
+
+
+Add-Migration InitialCatalog -Project Catalog.Infrastructure -StartupProject Catalog.API -Context CatalogDbContext -OutputDir Persistence/Migrations
+
+Update-Database -Project Catalog.Infrastructure -StartupProject Catalog.API -Context CatalogDbContext
