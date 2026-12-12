@@ -27,6 +27,10 @@ public sealed class ProductConfiguration
             .HasMaxLength(100)
             .IsRequired();
 
+        builder.Property(product => product.SKU)
+            .HasMaxLength(30)
+            .IsRequired();
+
         builder.Property(product => product.Description)
             .HasMaxLength(500)
             .IsRequired();

@@ -214,3 +214,5 @@ Add-FoldersToCsproj "src\Services\Catalog\Catalog.Infrastructure\Catalog.Infrast
 Add-Migration InitialCatalog -Project Catalog.Infrastructure -StartupProject Catalog.API -Context CatalogDbContext -OutputDir Persistence/Migrations
 
 Update-Database -Project Catalog.Infrastructure -StartupProject Catalog.API -Context CatalogDbContext
+
+Add-Migration AddProductSku -Project Catalog.Infrastructure -StartupProject Catalog.API -Context CatalogDbContext -OutputDir Persistence/Migrations

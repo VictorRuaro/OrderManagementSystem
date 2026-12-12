@@ -13,11 +13,18 @@ public interface IProductRepository
     Task<Product?> GetByIdAsync(
         Guid id,
         CancellationToken cancellationToken = default);
-
+    Task<PagedResult<ProductResponse>> GetByPriceRangeAsync(
+        int page, 
+        int pageSize,
+        decimal? minPrice,
+        decimal? maxPrice, 
+        CancellationToken cancellationToken);
     Task<PagedResult<ProductResponse>> GetPagedAsync(
         int page,
         int pageSize,
         Guid? categoryId,
         string? search,
+        decimal? minPrice,
+        decimal? maxPrice,
         CancellationToken cancellationToken = default);
 }

@@ -11,20 +11,24 @@ public sealed class ProductsController(
     ProductService productService)
     : ControllerBase
 {
-    [HttpGet]
-    public async Task<ActionResult<PagedResult<ProductResponse>>>
-        GetAll(
-            [FromQuery] int page = 1,
-            [FromQuery] int pageSize = 20,
-            [FromQuery] Guid? categoryId = null,
-            [FromQuery] string? search = null,
-            CancellationToken cancellationToken = default)
+        [HttpGet]
+        public async Task<ActionResult<PagedResult<ProductResponse>>>
+            GetAll(
+                [FromQuery] int page = 1,
+                [FromQuery] int pageSize = 20,
+                [FromQuery] Guid? categoryId = null,
+                [FromQuery] string? search = null,
+                [FromQuery] decimal? minPrice = null,
+                [FromQuery] decimal? maxPrice = null,
+                CancellationToken cancellationToken = default)
     {
         var result = await productService.GetPagedAsync(
             page,
             pageSize,
             categoryId,
             search,
+            minPrice,
+            maxPrice,
             cancellationToken);
 
         return Ok(result);
@@ -37,6 +41,24 @@ public sealed class ProductsController(
     {
         var product = await productService.GetByIdAsync(
             id,
+            cancellationToken);
+
+        return Ok(product);
+    }
+
+    [HttpGet("price-range")]
+    public async Task<ActionResult<PagedResult<ProductResponse>>> GetByPriceRange(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        [FromQuery] decimal? minPrice = null,
+        [FromQuery] decimal? maxPrice = null,
+        CancellationToken cancellationToken = default)
+    {
+        var product = await productService.GetByPriceRangeAsync(
+            page,
+            pageSize,
+            minPrice,
+            maxPrice,
             cancellationToken);
 
         return Ok(product);

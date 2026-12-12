@@ -22,6 +22,7 @@ public sealed class ProductService(
         var product = new Product(
             request.CategoryId,
             request.Name,
+            request.SKU,
             request.Description,
             request.Price);
 
@@ -51,6 +52,8 @@ public sealed class ProductService(
         int pageSize,
         Guid? categoryId,
         string? search,
+        decimal? minPrice,
+        decimal? maxPrice,
         CancellationToken cancellationToken = default)
     {
         if (page < 1 || page > 100_000)
@@ -65,11 +68,19 @@ public sealed class ProductService(
                 "El tamaño de página debe estar entre 1 y 100.");
         }
 
+        if (minPrice > maxPrice && maxPrice != null)
+        {
+            throw new ArgumentException(
+                "El precio mínimo no puede ser mayor que el precio máximo.");
+        }
+
         return repository.GetPagedAsync(
             page,
             pageSize,
             categoryId,
             search,
+            minPrice,
+            maxPrice,
             cancellationToken);
     }
 
@@ -164,9 +175,32 @@ public sealed class ProductService(
             product.CategoryId,
             product.Name,
             product.Description,
+            product.SKU,
             product.Price,
             product.IsActive,
             product.CreatedAtUtc,
             product.UpdatedAtUtc);
+    }
+
+    public async Task<PagedResult<ProductResponse>> GetByPriceRangeAsync(
+        int page, 
+        int pageSize, 
+        decimal? minPrice, 
+        decimal? maxPrice, 
+        CancellationToken cancellationToken)
+    {
+
+        if (minPrice > maxPrice && maxPrice != null)
+        {
+            throw new ArgumentException(
+                "El precio mínimo no puede ser mayor que el precio máximo.");
+        }
+
+        return await repository.GetByPriceRangeAsync(
+            page,
+            pageSize,
+            minPrice,
+            maxPrice,
+            cancellationToken);
     }
 }

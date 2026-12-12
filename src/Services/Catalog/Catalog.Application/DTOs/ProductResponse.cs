@@ -5,6 +5,7 @@ public sealed record ProductResponse(
     Guid CategoryId,
     string Name,
     string Description,
+    string SKU,
     decimal Price,
     bool IsActive,
     DateTime CreatedAtUtc,

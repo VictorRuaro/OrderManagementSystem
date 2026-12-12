@@ -8,6 +8,7 @@ public sealed class Product
     public Guid CategoryId { get; private set; }
 
     public string Name { get; private set; } = string.Empty;
+    public string SKU { get; private set; } = string.Empty;
 
     public string Description { get; private set; }
         = string.Empty;
@@ -27,6 +28,7 @@ public sealed class Product
     public Product(
         Guid categoryId,
         string name,
+        string SKU,
         string? description,
         decimal price)
     {
@@ -34,10 +36,11 @@ public sealed class Product
         IsActive = true;
         CreatedAtUtc = DateTime.UtcNow;
 
-        Validate(categoryId, name, description, price);
+        Validate(categoryId, name, SKU, description, price);
 
         CategoryId = categoryId;
         Name = name.Trim();
+        SKU = SKU.Trim().ToUpper();
         Description = description?.Trim() ?? string.Empty;
         Price = price;
     }
@@ -48,7 +51,7 @@ public sealed class Product
         string? description,
         decimal price)
     {
-        Validate(categoryId, name, description, price);
+        Validate(categoryId, SKU, name, description, price);
 
         CategoryId = categoryId;
         Name = name.Trim();
@@ -80,6 +83,7 @@ public sealed class Product
     private static void Validate(
         Guid categoryId,
         string name,
+        string SKU,
         string? description,
         decimal price)
     {
@@ -98,6 +102,25 @@ public sealed class Product
                 "El nombre debe tener entre 3 y 100 caracteres.",
                 nameof(name));
         }
+        if (string.IsNullOrWhiteSpace(SKU)){
+            throw new ArgumentException(
+                "El SKU es obligatorio.",
+                nameof(SKU));
+        }
+
+        if (SKU.Length > 30)
+        {
+            throw new ArgumentException(
+                "El SKU no puede superar 30 caracteres.",
+                nameof(SKU));
+        }
+        else if (!System.Text.RegularExpressions.Regex.IsMatch(SKU, @"^[a-zA-Z0-9]+$"))
+        {
+            throw new ArgumentException(
+                "El SKU solo puede contener letras y números.",
+                nameof(SKU));
+        }
+        
 
         if (description?.Trim().Length > 500)
         {
@@ -105,6 +128,7 @@ public sealed class Product
                 "La descripción no puede superar 500 caracteres.",
                 nameof(description));
         }
+
 
         ValidatePrice(price);
     }

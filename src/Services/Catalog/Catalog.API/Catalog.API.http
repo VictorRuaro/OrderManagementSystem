@@ -84,3 +84,7 @@ GET {{Host}}/health/ready
 DELETE {{Host}}/api/categories/{{CategoryId}}
 
 
+###
+GET {{Host}}/api/products?minPrice=1000&maxPrice=20000
+
+
