@@ -1,0 +1,144 @@
+@Inventory.API_HostAddress = https://localhost:7102
+
+@Host = http://localhost:5102
+
+@ProductId = bf552e28-133a-4d6d-a739-8f636adcc2c6
+@OrderId = 28144219-fe5c-4eef-a087-f5152471db6e
+@ReservationA = 336f4caf-27f7-4ac8-870c-346746baf220
+@ReservationB = a6320f61-f457-4099-b8f0-be2a5a931b06
+
+### 1. Health Check
+
+GET {{Host}}/health/ready
+
+### 2. Crear inventario inicial
+
+POST {{Host}}/api/stocks
+Content-Type: application/json
+
+{
+  "productId": "{{ProductId}}",
+  "initialQuantity": 20
+}
+
+### 3. Consultar inventario
+
+GET {{Host}}/api/stocks/{{ProductId}}
+
+### 4. Recibir mercancía
+
+POST {{Host}}/api/stocks/{{ProductId}}/receive
+Content-Type: application/json
+
+{
+  "quantity": 30
+}
+
+### 5. Retirar mercancía disponible
+
+POST {{Host}}/api/stocks/{{ProductId}}/remove
+Content-Type: application/json
+
+{
+  "quantity": 10
+}
+
+### 6. Crear reserva A
+
+POST {{Host}}/api/reservations
+Content-Type: application/json
+
+{
+  "reservationId": "{{ReservationA}}",
+  "productId": "{{ProductId}}",
+  "orderId": "{{OrderId}}",
+  "quantity": 30
+}
+
+### 7. Repetir reserva A - Idempotencia
+
+POST {{Host}}/api/reservations
+Content-Type: application/json
+
+{
+  "reservationId": "{{ReservationA}}",
+  "productId": "{{ProductId}}",
+  "orderId": "{{OrderId}}",
+  "quantity": 20
+}
+
+### 8. Crear reserva B
+
+POST {{Host}}/api/reservations
+Content-Type: application/json
+
+{
+  "reservationId": "{{ReservationB}}",
+  "productId": "{{ProductId}}",
+  "orderId": "{{OrderId}}",
+  "quantity": 15
+}
+
+### 9. Consultar reservas del pedido
+
+GET {{Host}}/api/reservations/orders/{{OrderId}}
+
+### 10. Confirmar reserva A
+
+POST {{Host}}/api/reservations/{{ReservationA}}/confirm
+
+### 11. Liberar reserva B
+
+POST {{Host}}/api/reservations/{{ReservationB}}/release
+
+### 12. Consultar inventario final
+
+GET {{Host}}/api/stocks/{{ProductId}}
+
+### 13. Consultar reserva A
+
+GET {{Host}}/api/reservations/{{OrderId}}
+
+### 14. Consultar reserva B
+
+GET {{Host}}/api/reservations/{{ReservationB}}
+
+### 15. Intentar liberar una reserva confirmada
+
+POST {{Host}}/api/reservations/{{ReservationA}}/release
+
+### 8. Crear reservas 5
+
+@ProductId2 = 4b992ccf-7a4d-4bc1-afd1-0ef476a77662
+@OrderId2 = a180efd8-3ee5-4d02-b06d-864771a02c5d
+@Reservation2 = 7069c27b-ed29-45df-80d9-d48af959fb67
+
+### Prueba 2
+
+POST {{Host}}/api/stocks
+Content-Type: application/json
+
+{
+  "productId": "{{ProductId2}}",
+  "initialQuantity": 200
+}
+
+###
+
+POST {{Host}}/api/reservations
+Content-Type: application/json
+
+{
+  "reservationId": "{{Reservation2}}",
+  "productId": "{{ProductId2}}",
+  "orderId": "{{OrderId2}}",
+  "quantity": 5
+}
+
+### 10. Confirmar reserva A
+
+POST {{Host}}/api/reservations/{{Reservation2}}/confirm
+
+### 15. Intentar liberar una reserva confirmada
+
+POST {{Host}}/api/reservations/{{Reservation2}}/release

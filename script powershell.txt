@@ -101,30 +101,11 @@ dotnet build
 -----------------------------------------------------------------------------------
 -----------------------------------------------------------------------------------
 
-
-New-Item -ItemType Directory -Force -Path @(
-    "src\Services\Catalog\Catalog.Application\DTOs",
-    "src\Services\Catalog\Catalog.Application\Interfaces",
-    "src\Services\Catalog\Catalog.Application\Services"
-)
-
-# Opción A: Registrar las carpetas vacías en el .csproj para verlas en Visual Studio
-$csprojPath = "src\Services\Catalog\Catalog.Application\Catalog.Application.csproj"
-[xml]$xml = Get-Content $csprojPath
-
-$itemGroup = $xml.CreateElement("ItemGroup")
-foreach ($folder in @("DTOs\", "Interfaces\", "Services\")) {
-    $node = $xml.CreateElement("Folder")
-    $node.SetAttribute("Include", $folder)
-    $itemGroup.AppendChild($node) | Out-Null
-}
-$xml.Project.AppendChild($itemGroup) | Out-Null
-$xml.Save((Resolve-Path $csprojPath))
-
 ---------------------------------------------------------------------------------------------------------
 
 Install-Package Microsoft.EntityFrameworkCore.SqlServer `
     -ProjectName Catalog.Infrastructure
+
 
 Install-Package Microsoft.EntityFrameworkCore.Design `
     -ProjectName Catalog.API
@@ -137,13 +118,19 @@ Install-Package Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCor
 
 ---------------------------------------------------------------------------------------------------------
 
+---------------------------------------------------------------------------------------------
+
 New-Item -ItemType Directory -Force -Path @(
     "src\Services\Catalog\Catalog.Domain\Entities",
-    "src\Services\Catalog\Catalog.Domain\ValueObjects",
     "src\Services\Catalog\Catalog.Domain\Enums",
     "src\Services\Catalog\Catalog.Domain\Exceptions",
+    "src\Services\Catalog\Catalog.Application\DTOs",
+    "src\Services\Catalog\Catalog.Application\Interfaces",
+    "src\Services\Catalog\Catalog.Application\Exceptions",
+    "src\Services\Catalog\Catalog.Application\Services"
     "src\Services\Catalog\Catalog.Infrastructure\Persistence",
     "src\Services\Catalog\Catalog.Infrastructure\Persistence\Configurations",
+    "src\Services\Catalog\Catalog.Infrastructure\Persistence\Migrations",
     "src\Services\Catalog\Catalog.Infrastructure\Repositories"
 )
 
@@ -164,41 +151,18 @@ function Add-FoldersToCsproj($csprojPath, $folders) {
 # Registrar en Catalog.Domain.csproj
 Add-FoldersToCsproj "src\Services\Catalog\Catalog.Domain\Catalog.Domain.csproj" @(
     "Entities\",
-    "ValueObjects\",
     "Enums\",
     "Exceptions\"
 )
 
-# Registrar en Catalog.Infrastructure.csproj
-Add-FoldersToCsproj "src\Services\Catalog\Catalog.Infrastructure\Catalog.Infrastructure.csproj" @(
-    "Persistence\",
-    "Persistence\Configurations\",
-    "Repositories\"
+# Registrar en Catalog.Application.csproj
+Add-FoldersToCsproj "src\Services\Catalog\Catalog.Application\Catalog.Application.csproj" @(
+    "DTOs\",
+    "Interfaces\",
+    "Exceptions\",
+    "Services\"
 )
 
-
-
----------------------------------------------------------------------------------------------
-
-New-Item -ItemType Directory -Force -Path @(
-    "src\Services\Catalog\Catalog.Infrastructure\Persistence",
-    "src\Services\Catalog\Catalog.Infrastructure\Persistence\Configurations",
-    "src\Services\Catalog\Catalog.Infrastructure\Persistence\Migrations",
-    "src\Services\Catalog\Catalog.Infrastructure\Repositories"
-)
-
-# Función auxiliar para registrar carpetas en un .csproj
-function Add-FoldersToCsproj($csprojPath, $folders) {
-    [xml]$xml = Get-Content $csprojPath
-    $itemGroup = $xml.CreateElement("ItemGroup")
-    foreach ($folder in $folders) {
-        $node = $xml.CreateElement("Folder")
-        $node.SetAttribute("Include", $folder)
-        $itemGroup.AppendChild($node) | Out-Null
-    }
-    $xml.Project.AppendChild($itemGroup) | Out-Null
-    $xml.Save((Resolve-Path $csprojPath))
-}
 
 # Registrar en Catalog.Infrastructure.csproj
 Add-FoldersToCsproj "src\Services\Catalog\Catalog.Infrastructure\Catalog.Infrastructure.csproj" @(
@@ -216,3 +180,84 @@ Add-Migration InitialCatalog -Project Catalog.Infrastructure -StartupProject Cat
 Update-Database -Project Catalog.Infrastructure -StartupProject Catalog.API -Context CatalogDbContext
 
 Add-Migration AddProductSku -Project Catalog.Infrastructure -StartupProject Catalog.API -Context CatalogDbContext -OutputDir Persistence/Migrations
+
+
+-----------------------
+INVENTORY
+-----------------------
+
+New-Item -ItemType Directory -Force -Path @(
+    "src\Services\Inventory\Inventory.Domain\Entities",
+    "src\Services\Inventory\Inventory.Domain\Enums",
+    "src\Services\Inventory\Inventory.Domain\Exceptions",
+    "src\Services\Inventory\Inventory.Application\DTOs",
+    "src\Services\Inventory\Inventory.Application\Interfaces",
+    "src\Services\Inventory\Inventory.Application\Exceptions",
+    "src\Services\Inventory\Inventory.Application\Services"
+    "src\Services\Inventory\Inventory.Infrastructure\Persistence",
+    "src\Services\Inventory\Inventory.Infrastructure\Persistence\Configurations",
+    "src\Services\Inventory\Inventory.Infrastructure\Persistence\Migrations",
+    "src\Services\Inventory\Inventory.Infrastructure\Repositories"
+)
+
+
+# Función auxiliar para registrar carpetas en un .csproj
+function Add-FoldersToCsproj($csprojPath, $folders) {
+    [xml]$xml = Get-Content $csprojPath
+    $itemGroup = $xml.CreateElement("ItemGroup")
+    foreach ($folder in $folders) {
+        $node = $xml.CreateElement("Folder")
+        $node.SetAttribute("Include", $folder)
+        $itemGroup.AppendChild($node) | Out-Null
+    }
+    $xml.Project.AppendChild($itemGroup) | Out-Null
+    $xml.Save((Resolve-Path $csprojPath))
+}
+
+# Registrar en Inventory.Domain.csproj
+Add-FoldersToCsproj "src\Services\Inventory\Inventory.Domain\Inventory.Domain.csproj" @(
+    "Entities\",
+    "Enums\",
+    "Exceptions\"
+)
+
+# Registrar en Inventory.Application.csproj
+Add-FoldersToCsproj "src\Services\Inventory\Inventory.Application\Inventory.Application.csproj" @(
+    "DTOs\",
+    "Interfaces\",
+    "Exceptions\",
+    "Services\"
+)
+
+
+# Registrar en Inventory.Infrastructure.csproj
+Add-FoldersToCsproj "src\Services\Inventory\Inventory.Infrastructure\Inventory.Infrastructure.csproj" @(
+    "Persistence\",
+    "Persistence\Configurations\",
+    "Persistence\Migrations\",
+    "Repositories\"
+)
+
+---------------------------------------------
+---------------------------------------------
+--
+POWERSHELL
+--
+dotnet ef migrations add InitialInventory `
+    --project src/Services/Inventory/Inventory.Infrastructure `
+    --startup-project src/Services/Inventory/Inventory.API `
+    --context InventoryDbContext `
+    --output-dir Persistence/Migrations
+
+dotnet ef database update `
+    --project src/Services/Inventory/Inventory.Infrastructure `
+    --startup-project src/Services/Inventory/Inventory.API `
+    --context InventoryDbContext
+--
+PM
+--
+
+Add-Migration InitialInventory -Project Inventory.Infrastructure -StartupProject Inventory.API -Context InventoryDbContext -OutputDir Persistence/Migrations
+Update-Database -Project Inventory.Infrastructure -StartupProject Inventory.API -Context InventoryDbContext
+
+

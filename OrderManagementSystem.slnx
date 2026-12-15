@@ -1,4 +1,8 @@
 <Solution>
+  <Folder Name="/labs/">
+    <Project Path="labs/Inventory.ConcurrencyLab/Inventory.ConcurrencyLab.csproj" />
+    <Project Path="labs/Inventory.PersistenceLab/Inventory.PersistenceLab.csproj" Id="66b72314-6556-412d-942d-7407020c89cb" />
+  </Folder>
   <Folder Name="/src/" />
   <Folder Name="/src/Services/" />
   <Folder Name="/src/Services/Catalog/">
@@ -8,14 +12,24 @@
     <Project Path="src/Services/Catalog/Catalog.Infrastructure/Catalog.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Services/Ordering/" />
-  <Folder Name="/src/Services/Inventory/" />
+  <Folder Name="/src/Services/Inventory/">
+    <Project Path="src/Services/Inventory/Inventory.API/Inventory.API.csproj" />
+    <Project Path="src/Services/Inventory/Inventory.Application/Inventory.Application.csproj" />
+    <Project Path="src/Services/Inventory/Inventory.Domain/Inventory.Domain.csproj" />
+    <Project Path="src/Services/Inventory/Inventory.Infrastructure/Inventory.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Identity/" />
   <Folder Name="/src/ApiGateway/" />
   <Folder Name="/tests/" />
   <Folder Name="/deploy/" />
   <Folder Name="/docs/" />
   <Folder Name="/docs/adr/">
+    <File Path="003-inventory-consistency-and-concurrency.md" />
     <File Path="docs/adr/001-use-microservices.md" />
     <File Path="docs/adr/002-database-per-service.md" />
+  </Folder>
+  <Folder Name="/tests/Inventory/" />
+  <Folder Name="/tests/Inventory/Domain/">
+    <Project Path="tests/Inventory/Domain/Inventory.Domain.Tests/Inventory.Domain.Tests.csproj" />
   </Folder>
 </Solution>

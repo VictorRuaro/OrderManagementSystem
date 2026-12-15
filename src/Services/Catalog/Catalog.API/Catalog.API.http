@@ -1,9 +1,9 @@
-@Catalog.API_HostAddress = http://localhost:5164
+@Catalog.API_HostAddress = http://localhost:5101
 
-@Host = http://localhost:5164
+@Host = http://localhost:5101
 
 @CategoryId = 4ade139a-7e1d-4d4c-a2a2-d2d7b4fe82a0
-@ProductId = 141db44e-9c6c-4afa-b045-0c0bfaf9a502
+@ProductId = d952cded-98b7-4fd9-8d07-7eef3960b694
 
 ### 1. Health Check
 
@@ -30,9 +30,10 @@ Content-Type: application/json
 
 {
   "categoryId": "{{CategoryId}}",
-  "name": "Laptop Lenovo ThinkPad",
-  "description": "Laptop empresarial de 16 GB RAM",
-  "price": -400
+  "name": "Laptop Lenovo",
+  "SKU": "LAPLENONE",
+  "description": "Laptop empresarial de 12 GB RAM",
+  "price": 1400
 }
 
 ### 5. Consultar productos
@@ -86,5 +87,7 @@ DELETE {{Host}}/api/categories/{{CategoryId}}
 
 ###
 GET {{Host}}/api/products?minPrice=1000&maxPrice=20000
+###
+GET {{Host}}/api/products?page=1&pageSize=10
 
 
